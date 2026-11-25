@@ -43,22 +43,23 @@ public class SecurityConfiguration {
 
                         .requestMatchers(HttpMethod.POST, "/api/cliente").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/funcionario").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/empresa").permitAll() 
                         .requestMatchers(HttpMethod.POST, "/api/auth").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/produto/").hasAnyAuthority(
-                   Perfil.ROLE_CLIENTE,
-                   Perfil.ROLE_FUNCIONARIO_ADMIN,
-                   Perfil.ROLE_FUNCIONARIO_USER) //Consulta de produto
+                Perfil.ROLE_CLIENTE,
+                Perfil.ROLE_FUNCIONARIO_ADMIN,
+                Perfil.ROLE_FUNCIONARIO_USER) //Consulta de produto
 
                .requestMatchers(HttpMethod.POST, "/api/produto").hasAnyAuthority(
-                   Perfil.ROLE_FUNCIONARIO_ADMIN,
-                   Perfil.ROLE_FUNCIONARIO_USER) //Cadastro de produto
+                Perfil.ROLE_FUNCIONARIO_ADMIN,
+                Perfil.ROLE_FUNCIONARIO_USER) //Cadastro de produto
 
                .requestMatchers(HttpMethod.PUT, "/api/produto/*").hasAnyAuthority(
-                   Perfil.ROLE_FUNCIONARIO_ADMIN,
-                   Perfil.ROLE_FUNCIONARIO_USER) //Alteração de produto
+                Perfil.ROLE_FUNCIONARIO_ADMIN,
+                Perfil.ROLE_FUNCIONARIO_USER) //Alteração de produto
                   
                .requestMatchers(HttpMethod.DELETE, "/api/produto/*").hasAnyAuthority(
-                   Perfil.ROLE_FUNCIONARIO_ADMIN) //Exclusão de produto
+                Perfil.ROLE_FUNCIONARIO_ADMIN) //Exclusão de produto
 
                         .requestMatchers(HttpMethod.GET, "/api-docs/*").permitAll()
                         .requestMatchers(HttpMethod.GET, "/swagger-ui/*").permitAll()

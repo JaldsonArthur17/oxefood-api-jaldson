@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -13,10 +14,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import br.edu.ifpe.oxefood.api.acesso.Usuario;
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/empresa")
+@RequestMapping("api/empresa")
 public class EmpresaController {
 
     private final EmpresaService empresaService;
@@ -26,12 +28,16 @@ public class EmpresaController {
     }
 
     @PostMapping
-    public ResponseEntity<Empresa> cadastrar(@RequestBody @Valid EmpresaDTO dto) {
-
-        Empresa empresaCadastrada = empresaService.cadastrar(dto);
+    public ResponseEntity<Empresa> cadastrar(
+        @RequestBody 
+        @Valid EmpresaDTO dto,
+        @AuthenticationPrincipal Usuario usuarioLogado
+    ) {
+        Empresa empresaCadastrada = empresaService.cadastrar(dto, usuarioLogado);
         return ResponseEntity.status(HttpStatus.CREATED).body(empresaCadastrada);
         
     }
+
     @GetMapping
     public ResponseEntity<List<Empresa>> listar() {
 
@@ -43,12 +49,14 @@ public class EmpresaController {
 
         return ResponseEntity.ok(empresaService.buscarPorId(id));
     }
+
     @PutMapping
     public ResponseEntity<Empresa> atualizar(@RequestBody EmpresaDTO dto) {
 
 	    Empresa empresaAtualizada = empresaService.atualizar(dto);
 	    return ResponseEntity.ok(empresaAtualizada);
     }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> remover(@PathVariable Long id) {
 

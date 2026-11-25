@@ -4,28 +4,40 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import br.edu.ifpe.oxefood.api.acesso.Perfil;
+import br.edu.ifpe.oxefood.api.acesso.PerfilRepository;
+import br.edu.ifpe.oxefood.api.acesso.Usuario;
+import br.edu.ifpe.oxefood.api.acesso.UsuarioService;
 import jakarta.transaction.Transactional;
 
 @Service
 public class EmpresaService {
 
     private final EmpresaRepository repository;
+    private final UsuarioService usuarioService;
+    private final PerfilRepository perfilRepository;
 
-    public EmpresaService(EmpresaRepository repository) {
+    public EmpresaService(EmpresaRepository repository, UsuarioService usuarioService, PerfilRepository perfilRepository) {
         this.repository = repository;
+        this.usuarioService = usuarioService;
+        this.perfilRepository = perfilRepository;
     }
 
     public Empresa build(EmpresaDTO dto) {
         Empresa empresa = null;
 
       if (dto.getId() == null) { //Montado para o cadastro
-
-         empresa = new Empresa();
+        empresa = new Empresa();
+        Usuario usuario = new Usuario();
+        usuario.setUsername(dto.getEmail());
+        usuario.setPassword(dto.getPassword());
+        usuario.getRoles().add(new Perfil(Perfil.ROLE_FUNCIONARIO_ADMIN));
+        empresa.setUsuario(usuario);
 
       } else { //Consultado para a alteração
 
-         empresa = repository.findById(dto.getId()).get();
-      }
+        empresa = repository.findById(dto.getId()).get();
+    }
         empresa.setSite(dto.getSite());
         empresa.setCnpj(dto.getCnpj());
         empresa.setInscricaoEstadual(dto.getInscricaoEstadual());
@@ -34,17 +46,27 @@ public class EmpresaService {
         empresa.setFone(dto.getFone());
         empresa.setFoneAlternativo(dto.getFoneAlternativo());
 
-
         return empresa;
     }
 
     @Transactional
-    public Empresa cadastrar(EmpresaDTO dto) {
-
+    public Empresa cadastrar(EmpresaDTO dto, Usuario usuarioLogado) {
         Empresa empresa = build(dto);
+
+        usuarioService.save(empresa.getUsuario());
+
+        for (Perfil perfil : empresa.getUsuario().getRoles()) {
+        perfil.setHabilitado(Boolean.TRUE);
+        perfilRepository.save(perfil);
+        }
+
+        empresa.setCriadoPor(usuarioLogado);
         empresa.setHabilitado(true);
-        return repository.save(empresa);
+        Empresa empresaSalva = repository.save(empresa);
+
+        return repository.save(empresaSalva);
     }
+
     public List<Empresa> listar() {
 
         return repository.findAll();
@@ -67,5 +89,5 @@ public class EmpresaService {
     empresa.setHabilitado(false);
 
     repository.save(empresa);
-   }
+    }
 }
