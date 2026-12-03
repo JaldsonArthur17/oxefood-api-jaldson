@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import jakarta.validation.Valid;
 
@@ -24,7 +25,7 @@ public class ProdutoController {
 
     public ProdutoController(ProdutoService service) {
         this.produtoService = service;
-    }
+    }   
 
     @PostMapping
     public ResponseEntity<Produto> cadastrar(@RequestBody @Valid ProdutoDTO dto) {
@@ -54,12 +55,21 @@ public class ProdutoController {
 
         return ResponseEntity.ok(produtoService.buscarPorId(id));
     }
+
+    @PostMapping("/{id}")
+    public ResponseEntity<Produto> saveImage(@PathVariable Long id,
+        @RequestParam(value = "imagem", required = true) MultipartFile imagem) {
+    Produto produto = produtoService.saveImage(id, imagem);
+    return ResponseEntity.status(HttpStatus.CREATED).body(produto);
+}
+
     @PutMapping
     public ResponseEntity<Produto> atualizar(@RequestBody ProdutoDTO dto) {
 
 	    Produto produtoAtualizado = produtoService.atualizar(dto);
 	    return ResponseEntity.ok(produtoAtualizado);
     }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> remover(@PathVariable Long id) {
 

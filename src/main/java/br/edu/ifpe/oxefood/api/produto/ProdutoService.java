@@ -4,8 +4,10 @@ package br.edu.ifpe.oxefood.api.produto;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import br.edu.ifpe.oxefood.api.categoriaproduto.CategoriaProdutoRepository;
+import br.edu.ifpe.oxefood.util.Util;
 import jakarta.transaction.Transactional;
 
 @Service
@@ -106,5 +108,15 @@ public class ProdutoService {
     produto.setHabilitado(false);
 
     repository.save(produto);
-   }
+    }
+
+    @Transactional
+    public Produto saveImage(Long id, MultipartFile imagem) {
+        Produto produto = buscarPorId(id);
+        String imagemUpada = Util.fazerUploadImagem(imagem);
+        if (imagemUpada != null) {
+            produto.setImagem(imagemUpada);
+        }
+        return repository.save(produto);
+    }
 }
