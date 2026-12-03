@@ -3,12 +3,14 @@ package br.edu.ifpe.oxefood.api.empresa;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import br.edu.ifpe.oxefood.api.acesso.Perfil;
 import br.edu.ifpe.oxefood.api.acesso.PerfilRepository;
 import br.edu.ifpe.oxefood.api.acesso.Usuario;
 import br.edu.ifpe.oxefood.api.acesso.UsuarioService;
 import br.edu.ifpe.oxefood.util.EmailSender;
+import br.edu.ifpe.oxefood.util.Util;
 import jakarta.transaction.Transactional;
 
 @Service
@@ -92,5 +94,15 @@ public class EmpresaService {
         empresa.setHabilitado(false);
 
         repository.save(empresa);
+    }
+
+    @Transactional
+    public Empresa saveLogo(Long id, MultipartFile logo) {
+    Empresa empresa = buscarPorId(id);
+    String logoUpada = Util.fazerUploadImagem(logo);
+    if (logoUpada != null) {
+        empresa.setLogo(logoUpada);
+    }
+    return repository.save(empresa);
     }
 }
