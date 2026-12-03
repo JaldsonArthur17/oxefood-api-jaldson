@@ -10,20 +10,29 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import br.edu.ifpe.oxefood.api.seguranca.JwtService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
 @RequestMapping("/api/auth")
+@Tag(
+    name = "API Autenticação",
+    description = "API responsável pelos serviços de autenticação e login no sistema"
+)
 public class AuthenticationController {
 
     private final JwtService jwtService;
     private final UsuarioService usuarioService;
 
     public AuthenticationController(JwtService jwtService, UsuarioService usuarioService) {
-
         this.jwtService = jwtService;
         this.usuarioService = usuarioService;
     }
 
+    @Operation(
+        summary = "Serviço responsável por autenticar um usuário no sistema.",
+        description = "Endpoint responsável por validar as credenciais (username e password) e retornar o token JWT de acesso."
+    )
     @PostMapping
     public Map<Object, Object> signin(@RequestBody AuthenticationDTO dto) {
 
