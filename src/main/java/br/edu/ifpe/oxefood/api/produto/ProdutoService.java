@@ -50,6 +50,7 @@ public class ProdutoService {
         produto.setHabilitado(true);
         return repository.save(produto);
     }
+
     public List<Produto> listar() {
 
         return repository.findAll();
@@ -59,12 +60,45 @@ public class ProdutoService {
 
         return repository.findById(id).get();
     }
+
+    public List<Produto> filtrar(String codigo, String titulo, Long idCategoria) {
+
+        List<Produto> listaProdutos = repository.findAll();
+
+        if ((codigo != null && !"".equals(codigo)) &&
+            (titulo == null || "".equals(titulo)) &&
+            (idCategoria == null)) {
+            listaProdutos = repository.consultarPorCodigo(codigo);
+
+        } else if (
+            (codigo == null || "".equals(codigo)) &&
+            (titulo != null && !"".equals(titulo)) &&
+            (idCategoria == null)) {
+            listaProdutos = repository.findByTituloContainingIgnoreCaseOrderByTituloAsc(titulo);
+
+        } else if (
+            (codigo == null || "".equals(codigo)) &&
+            (titulo == null || "".equals(titulo)) &&
+            (idCategoria != null)) {
+            listaProdutos = repository.consultarPorCategoria(idCategoria);
+
+        } else if (
+            (codigo == null || "".equals(codigo)) &&
+            (titulo != null && !"".equals(titulo)) &&
+            (idCategoria != null)) {
+            listaProdutos = repository.consultarPorTituloECategoria(titulo, idCategoria);
+        }
+
+        return listaProdutos;
+    }   
+
     @Transactional
     public Produto atualizar(ProdutoDTO dto) {
 
     Produto produto = build(dto);
     return repository.save(produto);
-}
+    }
+
     @Transactional
     public void remover(Long id) {
 
